@@ -1,36 +1,124 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Ed-Tech Bot: Multimodal Chatbot with RAG & Generative UI
 
-## Getting Started
+A production-grade, highly responsive educational chatbot application built with Next.js, Vercel AI SDK, and Groq API. The bot implements a complete Retrieval-Augmented Generation (RAG) system using vector search simulations with PostgreSQL (`pgvector`), handles multimodal inputs (text and image analysis), features tool-calling capability, and renders a fully interactive Generative UI for quizzes.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## 🌟 Key Features
+
+1. **Multimodal Query Processing**:
+   - **Text Queries**: Engaging, context-aware conversations on web development and database engineering.
+   - **Visual Queries**: Handles image uploads, diagrams, and code screenshots using the low-latency `llama-3.2-11b-vision-preview` model.
+
+2. **Retrieval-Augmented Generation (RAG)**:
+   - Leverages a singleton PostgreSQL pooler connection (`pg` client) to fetch context from database tables.
+   - Utilizes `pgvector` cosine similarity metrics to locate relevant textbook facts based on vector embedding distance (`<=>`), injecting authoritative ground-truth context into system prompts.
+
+3. **Tool-Calling Orchestration**:
+   - Dynamically registers the `createInteractiveQuiz` tool with structured parameters validated at runtime using Zod.
+   - Allows the high-reasoning model (`llama-3.3-70b-versatile`) to generate customized multi-choice questions.
+
+4. **Generative User Interface**:
+   - Renders a custom `<QuizView />` component directly inside the chat flow when the model triggers the quiz generation tool.
+   - Features real-time state management for question answering, score calculation, and post-submission styling (success/error states using emerald and rose dashboard alerts).
+
+---
+
+## 🛠️ Architecture & Tech Stack
+
+- **Framework**: Next.js 15+ (App Router)
+- **AI SDK**: Vercel AI SDK (with Unified Stream Providers and React UI hooks)
+- **Model Provider**: Groq API
+  - **High-Reasoning Text Model**: `llama-3.3-70b-versatile`
+  - **Vision Model**: `llama-3.2-11b-vision-preview`
+- **Database**: PostgreSQL (Supabase Connection Pooling with `pgvector` support)
+- **Validation**: Zod (Type-safe runtime contracts)
+- **Styling**: Tailwind CSS (Premium Dark Dashboard theme)
+
+---
+
+## 📁 Project Directory Structure
+
+```text
+src/
+├── app/
+│   ├── api/
+│   │   └── chat/
+│   │       └── route.ts      # API endpoint orchestrating RAG, Vision, and Tools
+│   ├── layout.tsx            # Global metadata, layout, and font configuration
+│   └── page.tsx              # Chat interface workspace with Vercel AI SDK hooks
+├── components/
+│   └── tools/
+│       └── QuizView.tsx      # Generative UI component for rendering interactive quizzes
+└── lib/
+    ├── db.ts                 # Database retrieval engine with vector search query and pooling
+    └── tools.ts              # Zod validation schema & static TypeScript types for the quiz tool
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🚀 Setup & Local Installation
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Prerequisites
+- Node.js (v18.x or later)
+- NPM, Yarn, or PNPM
+- A Groq API Key (from [console.groq.com](https://console.groq.com))
+- A PostgreSQL Database URL (with the `pgvector` extension enabled, e.g., Supabase)
 
-## Learn More
+### Step 1: Clone the Repository
+```bash
+git clone <your-repository-url>
+cd ai-edtech-bot
+```
 
-To learn more about Next.js, take a look at the following resources:
+### Step 2: Configure Environment Variables
+Create a `.env` file in the root directory and add the following variables:
+```env
+GROQ_API_KEY=your_groq_api_key_here
+DATABASE_URL=postgresql://<username>:<password>@<host>:<port>/<dbname>?sslmode=require
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Step 3: Install Dependencies
+```bash
+npm install
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Step 4: Run Development Server
+```bash
+npm run dev
+```
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Deploy on Vercel
+### Step 5: Build for Production
+Confirm the entire pipeline compiles cleanly:
+```bash
+npm run build
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 📖 Demonstration Guide & Test Scenarios
+
+### Scenario 1: Standard Chat & Text-based RAG
+1. Type: `"What is Next.js?"` or `"Explain PostgreSQL vector search."`
+2. The chatbot fetches context from the PostgreSQL database using cosine similarity distance, injects it as ground truth, and replies.
+3. Observe how the bot references the authoritative source facts stored in the RAG repository.
+
+### Scenario 2: Multimodal Diagram Analysis
+1. Click the upload button (if available) or copy/paste an educational diagram, text screenshot, or system architecture flowchart into the input box.
+2. The endpoint detects the image payload and redirects it to the `llama-3.2-11b-vision-preview` engine.
+3. The bot returns a precise explanation of the visual components.
+
+### Scenario 3: Generative UI - Creating a Quiz
+1. Ask the chatbot: `"Can you create a quiz on React and Next.js?"`
+2. The model decides to call the `createInteractiveQuiz` tool.
+3. The chatbot renders the Generative UI component inline inside the chat window.
+4. Try selecting options. Notice that you cannot submit until all questions are answered. After submission, correct answers turn emerald and incorrect ones turn rose.
+
+---
+
+## 📝 Submission & Deployment Details
+
+- **Live Chatbot Link**: [Insert Vercel Deployment URL Here]
+- **GitHub Repository**: [Insert GitHub Repository URL Here]
+- **Submission Date**: June 2026 (Submitted for AI Ready School Assignment)
